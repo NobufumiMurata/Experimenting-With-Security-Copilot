@@ -1,0 +1,179 @@
+openapi: 3.0.0
+info:
+  title: Privileged Access Review - Microsoft Graph API
+  description: >-
+    API skills for querying Microsoft Entra ID privileged role assignments
+    (permanent and PIM-eligible) and user sign-in activity via Microsoft
+    Graph API. Required permissions on the Security Copilot Enterprise
+    Application: RoleManagement.Read.Directory, Directory.Read.All,
+    AuditLog.Read.All.
+  version: "1.0"
+servers:
+  - url: https://graph.microsoft.com
+paths:
+  "/v1.0/roleManagement/directory/roleAssignmentScheduleInstances?$expand=principal,roleDefinition&$top=999":
+    get:
+      operationId: GetActiveRoleAssignments
+      summary: >-
+        Retrieves all active directory role assignments from Entra ID
+        with expanded principal and role definition details.
+      description: |
+        Returns all active role assignment schedule instances from
+        Microsoft Entra ID. Each result includes the principalId,
+        the expanded principal object (displayName, userPrincipalName),
+        the expanded roleDefinition (displayName), and the assignmentType.
+        assignmentType "Assigned" means permanent (always-on) access.
+        assignmentType "Activated" means the role was activated via PIM.
+        #ExamplePrompts List all active privileged role assignments
+        #ExamplePrompts Get permanent directory role assignments from Entra ID
+      responses:
+        "200":
+          description: List of active role assignment schedule instances
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        principalId:
+                          type: string
+                          description: The ID of the assigned user or group
+                        roleDefinitionId:
+                          type: string
+                        assignmentType:
+                          type: string
+                          description: "Assigned = permanent, Activated = PIM-activated"
+                        memberType:
+                          type: string
+                          description: "Direct or Group"
+                        status:
+                          type: string
+                        startDateTime:
+                          type: string
+                        endDateTime:
+                          type: string
+                        principal:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            displayName:
+                              type: string
+                            userPrincipalName:
+                              type: string
+                        roleDefinition:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            displayName:
+                              type: string
+                              description: The role name (e.g. Global Administrator)
+
+  "/v1.0/roleManagement/directory/roleEligibilityScheduleInstances?$expand=principal,roleDefinition&$top=999":
+    get:
+      operationId: GetEligibleRoleAssignments
+      summary: >-
+        Retrieves all PIM-eligible directory role assignments from
+        Entra ID with expanded principal and role definition details.
+      description: |
+        Returns all eligible role assignment schedule instances from
+        Microsoft Entra ID. These are users who CAN activate the role
+        through Privileged Identity Management (PIM) but do not have
+        always-on access. Each result includes the expanded principal
+        (displayName, userPrincipalName) and roleDefinition (displayName).
+        #ExamplePrompts List all PIM eligible role assignments
+        #ExamplePrompts Get eligible directory role assignments from Entra ID
+      responses:
+        "200":
+          description: List of eligible role assignment schedule instances
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        principalId:
+                          type: string
+                          description: The ID of the eligible user or group
+                        roleDefinitionId:
+                          type: string
+                        memberType:
+                          type: string
+                        status:
+                          type: string
+                        startDateTime:
+                          type: string
+                        endDateTime:
+                          type: string
+                        principal:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            displayName:
+                              type: string
+                            userPrincipalName:
+                              type: string
+                        roleDefinition:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            displayName:
+                              type: string
+                              description: The role name (e.g. Security Administrator)
+
+  "/v1.0/users?$select=id,displayName,userPrincipalName,signInActivity&$top=999":
+    get:
+      operationId: GetUsersSignInActivity
+      summary: >-
+        Retrieves all users with their last sign-in activity.
+      description: |
+        Returns users with display name, UPN, and sign-in activity
+        including lastSignInDateTime and lastNonInteractiveSignInDateTime.
+        Requires Entra ID P1 or P2 license for signInActivity data.
+        Requires AuditLog.Read.All and Directory.Read.All permissions.
+        The last sign-in date may take up to 24 hours to update.
+        #ExamplePrompts Get sign-in activity for all users
+        #ExamplePrompts Show last sign-in dates for users
+      responses:
+        "200":
+          description: List of users with sign-in activity
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        displayName:
+                          type: string
+                        userPrincipalName:
+                          type: string
+                        signInActivity:
+                          type: object
+                          properties:
+                            lastSignInDateTime:
+                              type: string
+                              description: Last interactive sign-in timestamp
+                            lastNonInteractiveSignInDateTime:
+                              type: string
+                              description: Last non-interactive sign-in timestamp
