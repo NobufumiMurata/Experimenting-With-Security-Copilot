@@ -47,7 +47,10 @@ Check built-in tools → Gather requirements → Discover schema (KQL) → Gener
 ## Project Structure
 
 ```
-├── SKILL.md                              # Main skill definition (entry point)
+├── .github/
+│   └── skills/
+│       └── security-copilot-plugin-builder/
+│           └── SKILL.md                  # Main skill definition (entry point)
 ├── README.md                             # This file
 ├── output/
 │   └── plugin_card_template.html         # HTML template for Plugin Card generation
@@ -118,7 +121,7 @@ The skill relies on three collections from the Security Copilot MCP Server:
 ### Getting Started
 
 1. Clone the repository
-2. Open the folder in VS Code
+2. Open the `Builder` folder as the workspace root in VS Code (so that `.github/skills/` is detected automatically)
 3. Start a GitHub Copilot chat session and ask to create a plugin or agent — for example:
    - *"Create a KQL plugin that queries Defender for recent sign-in failures"*
    - *"Build an API plugin for VirusTotal with ApiKey auth"*
